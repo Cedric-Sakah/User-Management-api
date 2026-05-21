@@ -17,7 +17,6 @@ MongoDB
 Mongoose
 
 Installation
-
 Bash
 git clone <repo-url>
 cd user-management-api
