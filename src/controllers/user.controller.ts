@@ -1,9 +1,20 @@
 import { Request, Response } from 'express'
-import { User } from '../models/user.model'
 
-export const createUser = async (req: Request, res: Response) => {
+import {
+  createUserService,
+  getUsersService,
+  getUserService,
+  updateUserService,
+  deleteUserService,
+} from '../services/user.service'
+
+// Create User
+export const createUser = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const user = await User.create(req.body)
+    const user = await createUserService(req.body)
 
     res.status(201).json(user)
   } catch (error) {
@@ -13,9 +24,13 @@ export const createUser = async (req: Request, res: Response) => {
   }
 }
 
-export const getUsers = async (_req: Request, res: Response) => {
+// Get All Users
+export const getUsers = async (
+  _req: Request,
+  res: Response
+) => {
   try {
-    const users = await User.find()
+    const users = await getUsersService()
 
     res.status(200).json(users)
   } catch (error) {
@@ -25,9 +40,15 @@ export const getUsers = async (_req: Request, res: Response) => {
   }
 }
 
-export const getUser = async (req: Request, res: Response) => {
+// Get Single User
+export const getUser = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const user = await User.findById(req.params.id)
+    const id = req.params.id as string
+
+    const user = await getUserService(id)
 
     if (!user) {
       return res.status(404).json({
@@ -43,12 +64,17 @@ export const getUser = async (req: Request, res: Response) => {
   }
 }
 
-export const updateUser = async (req: Request, res: Response) => {
+// Update User
+export const updateUser = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      req.body,
-      { new: true }
+    const id = req.params.id as string
+
+    const user = await updateUserService(
+      id,
+      req.body
     )
 
     if (!user) {
@@ -65,9 +91,15 @@ export const updateUser = async (req: Request, res: Response) => {
   }
 }
 
-export const deleteUser = async (req: Request, res: Response) => {
+// Delete User
+export const deleteUser = async (
+  req: Request,
+  res: Response
+) => {
   try {
-    const user = await User.findByIdAndDelete(req.params.id)
+    const id = req.params.id as string
+
+    const user = await deleteUserService(id)
 
     if (!user) {
       return res.status(404).json({
