@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import express from 'express'
 
 import {
   createUser,
@@ -8,18 +8,14 @@ import {
   deleteUser,
 } from '../controllers/user.controller'
 
-const router = Router()
+import { protect } from '../middlewares/auth.middleware'
 
-router.post('/', createUser)
+const router = express.Router()
 
-router.get('/', getUsers)
-
-router.get('/:id', getUser)
-
-router.put('/:id', updateUser)
-
-router.delete('/:id', deleteUser)
+router.post('/', protect, createUser)
+router.get('/', protect, getUsers)
+router.get('/:id', protect, getUser)
+router.put('/:id', protect, updateUser)
+router.delete('/:id', protect, deleteUser)
 
 export default router
-
-

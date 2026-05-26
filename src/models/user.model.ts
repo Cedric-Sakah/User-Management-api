@@ -13,6 +13,12 @@ const userSchema = new mongoose.Schema(
       unique: true,
     },
 
+    password: {
+      type: String,
+      required: true,
+      minlength: 6,
+    },
+
     age: {
       type: Number,
     },
