@@ -22,6 +22,14 @@ const userSchema = new mongoose.Schema(
     age: {
       type: Number,
     },
+
+    // Role is used for downstream RBAC checks. Default to "user" so existing
+    // records keep working; admin promotion happens through a separate flow.
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
   },
   {
     timestamps: true,

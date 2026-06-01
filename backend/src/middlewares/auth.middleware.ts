@@ -25,6 +25,31 @@ export interface AuthRequest extends Request {
 }
 
 /*
+  Role-based access control helper.
+
+  Usage:
+    router.delete('/:id', protect, requireRole('admin'), deleteUser)
+
+  Because protect() runs first, req.user is guaranteed to be populated
+  with the decoded JWT payload by the time we get here.
+*/
+export const requireRole = (role: string) => {
+  return (
+    req: AuthRequest,
+    res: Response,
+    next: NextFunction
+  ) => {
+    if (req.user.role !== role) {
+      return res.status(403).json({
+        message: 'Forbidden',
+      })
+    }
+
+    next()
+  }
+}
+
+/*
   Authentication middleware
 
   Middleware sits between:
@@ -98,9 +123,11 @@ export const protect = (
         exp: 12345678
       }
     */
+    // Mirror the fallback used by auth.service.ts so a missing
+    // JWT_SECRET doesn't break local development.
     const decoded = jwt.verify(
       token,
-      process.env.JWT_SECRET as string
+      process.env.JWT_SECRET || 'secret'
     )
 
     /*
