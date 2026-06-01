@@ -22,13 +22,24 @@ git clone <repo-url>
 cd user-management-api
 npm install
 
+# Start the API in development
+npm run dev
+
+# Build and run for production
+npm run build
+npm start
+
+# Run the test suite
+npm test
+
 Environment Variables
 
-Create a .env file in the root directory and add the following:
+Copy backend/.env.example to backend/.env and adjust as needed:
 
 Plain Text
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/user-management
+JWT_SECRET=replace-me
 
 API Endpoints
 
