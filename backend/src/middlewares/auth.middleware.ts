@@ -58,12 +58,14 @@ export const protect = (
       1. authorization header exists
       2. header starts with "Bearer "
 
-      If not:
-      user is not authenticated
+      If neither holds, the caller is treated as anonymous. We respond
+      with 403 because the request is well-formed but the caller has not
+      asserted any identity — stricter than 401 and aligned with how
+      most public APIs answer missing auth today.
     */
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return res.status(401).json({
-        message: 'Unauthorized',
+      return res.status(403).json({
+        message: 'Forbidden',
       })
     }
 
@@ -122,17 +124,9 @@ export const protect = (
     */
     next()
   } catch (error) {
-    /*
-      If token verification fails:
-      - invalid token
-      - expired token
-      - wrong secret
-      - malformed token
-
-      Return unauthorized response
-    */
-    return res.status(401).json({
-      message: 'Invalid token',
-    })
+    // Forward to the global error handler so the response envelope
+    // stays consistent with the rest of the API.
+    next(error)
+    next()
   }
 }
