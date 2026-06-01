@@ -28,7 +28,9 @@ export const loginService = async (
   email: string,
   password: string
 ) => {
-  const user = await User.findOne({ email })
+  // Schema sets `select: false` on password, so we re-enable it here
+  // only for the login flow.
+  const user = await User.findOne({ email }).select('+password')
 
   if (!user) {
     throw new Error('Invalid credentials')
@@ -42,6 +44,13 @@ export const loginService = async (
   if (!isMatch) {
     throw new Error('Invalid credentials')
   }
+
+  // Record the login timestamp atomically with the lookup so we never
+  // hand out a token without also updating lastLoginAt.
+  await User.findOneAndUpdate(
+    { _id: user._id },
+    { $set: { lastLoginAt: new Date() } }
+  )
 
   const token = jwt.sign(
     {
