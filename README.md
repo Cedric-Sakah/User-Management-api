@@ -1,4 +1,4 @@
-User Management API
+User Management API guide
 
 A simple REST API built with Node.js, Express, TypeScript, MongoDB, and Mongoose.
 
